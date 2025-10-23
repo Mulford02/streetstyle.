@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>STREETSTYLE</title>
+  <meta name="description" content="STREETSTYLE - Moda urbana y accesorios exclusivos"/>
+
+  <style>
+    :root {
+      --negro:#000000;
+      --azul-electric:#0080FF;
+      --amarillo:#FFD700;
+      --verde-militar:#1E3A2E;
+      --gris-carbon:#3D3D3D;
+      --blanco:#FFFFFF;
+      --gris-claro:#F5F5F5;
+      --teal:#2C8F8F;
+      --offwhite:#FAFAFA;
+      --gris-concreto:#8B8B8B;
+      --asfalto:#1C1C1C;
+
+      --bg:var(--asfalto);
+      --panel:var(--gris-carbon);
+      --card:var(--negro);
+      --text:var(--blanco);
+      --muted:var(--gris-concreto);
+      --accent:var(--azul-electric);
+      --highlight:var(--amarillo);
+      --ok:var(--teal);
+      --warn:#dc3545;
+      --border:#2C8F8F;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);padding:20px}
+    header{background:var(--panel);padding:18px;border-radius:12px;border:2px solid var(--border);margin-bottom:22px;text-align:center}
+    h1{color:var(--highlight);font-size:1.8rem;margin-bottom:6px;text-shadow:0 0 10px var(--amarillo)}
+    p{color:var(--muted);margin-bottom:8px}
+    select{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 10px}
+    #productos{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:16px}
+    .producto{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px;display:flex;flex-direction:column;transition:transform .3s}
+    .producto:hover{transform:scale(1.02)}
+    .producto img{width:100%;height:240px;object-fit:cover;border-radius:8px;background:var(--gris-carbon)}
+    .producto h3{margin:10px 0 4px;color:var(--highlight)}
+    .producto p{margin-bottom:8px}
+    .button{background:var(--accent);border:none;color:var(--blanco);padding:10px;border-radius:6px;cursor:pointer;font-weight:600;transition:.3s}
+    .button:hover{background:var(--highlight);color:var(--negro)}
+    .carrito{background:var(--panel);padding:18px;border-radius:12px;margin-top:26px;border:1px solid var(--border)}
+    #lista-carrito{list-style:none;padding:0;margin-top:10px}
+    #lista-carrito li{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+    .qty{display:flex;align-items:center;gap:6px}
+    .qty button{border:1px solid var(--border);background:transparent;color:var(--text);border-radius:6px;padding:4px 8px;cursor:pointer}
+    .remove{background:var(--warn);border:none;color:#fff;border-radius:6px;padding:6px 10px;cursor:pointer}
+    .totales p{margin:6px 0}.totales .total{font-size:18px;font-weight:700;color:var(--highlight)}
+    .acciones{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+    .vaciar{background:var(--warn);color:#fff;border:none;padding:10px 12px;border-radius:8px;cursor:pointer}
+    .finalizar{background:var(--accent);color:#fff;border:none;padding:10px 12px;border-radius:8px;cursor:pointer}
+    .pago{margin-top:16px;background:var(--card);padding:12px;border-radius:10px;border:1px solid var(--border)}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🧢 STREETSTYLE</h1>
+    <p>Moda urbana premium - Sudaderas, gorras y más</p>
+    <div>
+      <label for="categoria">Filtrar por categoría:</label>
+      <select id="categoria">
+        <option value="todos">Todos</option>
+        <option value="Streetwear">Streetwear</option>
+      </select>
+    </div>
+  </header>
+
+  <main>
+    <section id="productos"></section>
+
+    <section class="carrito">
+      <h2>🧾 Carrito de Compras</h2>
+      <p><strong>Productos: <span id="cantidad-carrito">0</span></strong></p>
+      <ul id="lista-carrito"></ul>
+      <div class="totales">
+        <p>Subtotal: <strong id="subtotal-text">$0</strong></p>
+        <p class="total">Total: <strong id="total-text">$0</strong></p>
+      </div>
+      <div class="acciones">
+        <button id="btn-vaciar" class="vaciar">Vaciar Bolsa</button>
+        <button id="btn-finalizar" class="finalizar">✅ Finalizar Compra</button>
+      </div>
+      <div class="pago">
+        <h3>💳 PayPal</h3>
+        <div id="paypal-button-container" style="display:none;margin-top:10px"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://www.paypal.com/sdk/js?client-id=sb&currency=COP&components=buttons"></script>
+
+  <script>
+    const MONEDA = 'COP';
+    const LOCALE = 'es-CO';
+    const productos = [
+      {id:1,nombre:"Hoodie black street",precio:120000,categoria:"Streetwear",img:"https://dcdn-us.mitiendanube.com/stores/003/847/728/products/frente-ec1ec76a933202028d17265280574714-1024-1024.webp"},
+      {id:2,nombre:"Hoodie retro grey",precio:115000,categoria:"Streetwear",img:"https://www.youngwar.com/cdn/shop/files/LightGreyVintageHoodieproductshot_1024x1024@2x.png?v=1706224190"},
+      {id:3,nombre:"Gorra NYC Flat",precio:75000,categoria:"Streetwear",img:"https://static.caphunters.hu/37317-large_default/gorra-plana-azul-marino-snapback-9fifty-pinstripe-visor-clip-de-new-york-yankees-mlb-de-new-era.webp"},
+      {id:4,nombre:"Gorra classic white",precio:70000,categoria:"Streetwear",img:"https://otocaps.co/cdn/shop/files/6277_WHITE_LEFT_SLANT_STICKERpng.png?height=540&v=1741565179"},
+      {id:5,nombre:"Buzo oversize storm",precio:95000,categoria:"Streetwear",img:"https://oaxis-cloud.s3.us-east-2.amazonaws.com/images/2025/08/01/medium/x69h1wjfyi1AF2HVzSWR.jpg"}
+    ];
+
+    let carrito = new Map();
+    const el = {
+      contProds: document.getElementById('productos'),
+      lista: document.getElementById('lista-carrito'),
+      subtotal: document.getElementById('subtotal-text'),
+      total: document.getElementById('total-text'),
+      cantidad: document.getElementById('cantidad-carrito'),
+      select: document.getElementById('categoria'),
+      btnVaciar: document.getElementById('btn-vaciar'),
+      btnFinal: document.getElementById('btn-finalizar'),
+      paypal: document.getElementById('paypal-button-container')
+    };
+    const money = new Intl.NumberFormat(LOCALE,{style:'currency',currency:MONEDA});
+
+    function renderProductos(lista){
+      el.contProds.innerHTML='';
+      lista.forEach(p=>{
+        const card=document.createElement('article');
+        card.className='producto';
+        card.innerHTML=`
+          <img src="${p.img}" alt="${p.nombre}">
+          <h3>${p.nombre}</h3>
+          <p>${money.format(p.precio)}</p>
+          <button class="button" data-add="${p.id}">Agregar al carrito</button>`;
+        el.contProds.appendChild(card);
+      });
+    }
+
+    function filtrar(){
+      const sel=el.select.value;
+      const data=sel==='todos'?productos:productos.filter(p=>p.categoria===sel);
+      renderProductos(data);
+    }
+
+    function persist(){localStorage.setItem('carrito',JSON.stringify(Array.from(carrito.entries())));}
+    function load(){const data=localStorage.getItem('carrito');if(data)carrito=new Map(JSON.parse(data));}
+
+    function totales(){
+      const subtotal=[...carrito.values()].reduce((a,i)=>a+i.precio*i.cantidad,0);
+      const cantidad=[...carrito.values()].reduce((a,i)=>a+i.cantidad,0);
+      return {subtotal,total:subtotal,cantidad};
+    }
+
+    function pintarCarrito(){
+      el.lista.innerHTML='';
+      carrito.forEach(it=>{
+        const li=document.createElement('li');
+        li.innerHTML=`
+          <span>${it.nombre}</span>
+          <div class="qty">
+            <button data-dec="${it.id}">−</button>
+            <span>${it.cantidad}</span>
+            <button data-inc="${it.id}">+</button>
+            <button class="remove" data-del="${it.id}">❌</button>
+          </div>`;
+        el.lista.appendChild(li);
+      });
+      const {subtotal,total,cantidad}=totales();
+      el.subtotal.textContent=money.format(subtotal);
+      el.total.textContent=money.format(total);
+      el.cantidad.textContent=cantidad;
+      el.paypal.style.display=total>0?'block':'none';
+      renderPayPal(total);
+    }
+
+    function add(id){const p=productos.find(x=>x.id===id);if(!p)return;const it=carrito.get(id);if(it)it.cantidad++;else carrito.set(id,{...p,cantidad:1});persist();pintarCarrito();}
+    function dec(id){const it=carrito.get(id);if(!it)return;it.cantidad--;if(it.cantidad<=0)carrito.delete(id);persist();pintarCarrito();}
+    function del(id){carrito.delete(id);persist();pintarCarrito();}
+
+    function renderPayPal(total){
+      if(!window.paypal)return;
+      el.paypal.innerHTML='';
+      if(total<=0)return;
+      paypal.Buttons({
+        createOrder:(data,actions)=>actions.order.create({purchase_units:[{amount:{value:total.toFixed(2),currency_code:MONEDA}}]}),
+        onApprove:(data,actions)=>actions.order.capture().then(()=>{alert('Gracias por tu compra 🧢');carrito.clear();persist();pintarCarrito();})
+      }).render('#paypal-button-container');
+    }
+
+    document.addEventListener('click',e=>{
+      const addBtn=e.target.closest('[data-add]');if(addBtn)add(+addBtn.dataset.add);
+      const incBtn=e.target.closest('[data-inc]');if(incBtn)add(+incBtn.dataset.inc);
+      const decBtn=e.target.closest('[data-dec]');if(decBtn)dec(+decBtn.dataset.dec);
+      const delBtn=e.target.closest('[data-del]');if(delBtn)del(+delBtn.dataset.del);
+    });
+    el.select.addEventListener('change',filtrar);
+    el.btnVaciar.addEventListener('click',()=>{if(confirm('¿Vaciar bolsa?')){carrito.clear();persist();pintarCarrito();}});
+    el.btnFinal.addEventListener('click',()=>{if(carrito.size===0)return alert('Bolsa vacía');alert('Compra completada 🕶️');carrito.clear();persist();pintarCarrito();});
+
+    (function init(){renderProductos(productos);load();pintarCarrito();})();
+  </script>
+</body>
+</html>
